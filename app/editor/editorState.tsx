@@ -1,4 +1,4 @@
-import { GraphType } from './graph';
+import { GraphType } from '../types/graph';
 
 export type EditorState = {
   currentColor: string,

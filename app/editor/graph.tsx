@@ -1,22 +1,19 @@
 // graph.ts
 import { useState, Fragment } from "react";
 import { Stage, Layer, Rect, Text } from "react-konva";
-import { EditorState } from "./editorState";
-
-const ROW = 20;
-const COL = ROW;
+import { useEditorContext } from "../context/editorContext";
 
 const CELL_SIZE = 25;
 const LABEL_SIZE = 30;
 const STROKE_SIZE = 1;
 
-type Cell = {
-  color: string,
-  hovered: boolean,
-};
-export type GraphType = Array<Array<Cell>>;
+export function Graph() {
 
-export function Graph({ state, setState }: { state: EditorState, setState: (state: EditorState) => void }) {
+  const [isDrawing, setIsDrawing] = useState<boolean>(false);
+  let { state, setState } = useEditorContext();
+  const ROW = state.graph.length;
+  const COL = state.graph[0].length;
+
 
   function handleMouseDown(row: number, col: number) {
     setIsDrawing(true);
@@ -43,8 +40,6 @@ export function Graph({ state, setState }: { state: EditorState, setState: (stat
     setState({ ...state, graph: newGraph });
   }
 
-  const [isDrawing, setIsDrawing] = useState<boolean>(false);
-
   return (
     <Stage
       width={(ROW * CELL_SIZE) + LABEL_SIZE + (ROW * STROKE_SIZE)}
@@ -53,7 +48,7 @@ export function Graph({ state, setState }: { state: EditorState, setState: (stat
       <Layer>
         {state.graph.map((row, rowIdx) => {
           return (
-            <>
+            <Fragment key={`row-${rowIdx}`}>
               {rowIdx % 2 === 0 && (
                 <Text
                   key={`row-label-${rowIdx}`}
@@ -69,7 +64,7 @@ export function Graph({ state, setState }: { state: EditorState, setState: (stat
                 />
               )}
               {row.map((cell, colIdx) => (
-                <Fragment key={`col=${colIdx}`}>
+                <Fragment key={`col-${colIdx}`}>
                   {rowIdx === 0 && colIdx % 2 === 0 && (
                     <Text
                       key={`col-label-${colIdx}`}
@@ -90,7 +85,7 @@ export function Graph({ state, setState }: { state: EditorState, setState: (stat
                     y={(CELL_SIZE + 5) + (rowIdx * (CELL_SIZE + STROKE_SIZE))}
                     width={CELL_SIZE}
                     height={CELL_SIZE}
-                    fill={cell.color}
+                    fill={cell.hovered ? state.currentColor : cell.color}
                     stroke={cell.hovered ? "#696969" : "#e4e4e7"}
                     strokeWidth={STROKE_SIZE}
                     onMouseDown={() => handleMouseDown(rowIdx, colIdx)}
@@ -101,7 +96,7 @@ export function Graph({ state, setState }: { state: EditorState, setState: (stat
                   />
                 </Fragment>
               ))}
-            </>
+            </Fragment>
           );
         })}
       </Layer>
